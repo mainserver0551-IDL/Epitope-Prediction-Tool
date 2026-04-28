@@ -5,16 +5,18 @@ import numpy as np
 app = Flask(__name__, template_folder="../Frontend/templates")
 
 # ================== LOAD SVM ==================
-svm_model = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_Model\svm_model.pkl", "rb"))
-svm_scaler = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_Model\scaler.pkl", "rb"))
+# svm_model = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_Model\svm_model.pkl", "rb"))
+# svm_scaler = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_Model\scaler.pkl", "rb"))
 
-# ================== LOAD RANDOM FOREST ==================
-rf_model = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_model_Rf\rf_model.pkl", "rb"))
-rf_scaler = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_model_Rf\scaler.pkl", "rb"))
+# # ================== LOAD RANDOM FOREST ==================
+# rf_model = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_model_Rf\rf_model.pkl", "rb"))
+# rf_scaler = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_model_Rf\scaler.pkl", "rb"))
 
-# ================== LOAD XGBOOST ==================
-xgb_bundle = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_model_xgboost\epitope_model.pkl", "rb"))
+# # ================== LOAD XGBOOST ==================
+# xgb_bundle = pickle.load(open(r"D:\CP-Official Technical Data\Task Number 03\Pilot Epitopes\Pilot Epitopes\Backend\Trained_model_xgboost\epitope_model.pkl", "rb"))
 
+svm_model = pickle.load(open("Backend/Trained_Model/svm_model.pkl", "rb"))
+svm_scaler = pickle.load(open("Backend/Trained_Model/scaler.pkl", "rb"))
 xgb_scaler = xgb_bundle["scaler"]
 xgb_selector = xgb_bundle["selector"]
 xgb_model = xgb_bundle["model"]
@@ -111,4 +113,5 @@ def home():
 
 # ================== RUN ==================
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
