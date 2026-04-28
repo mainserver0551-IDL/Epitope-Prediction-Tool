@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epitope Prediction Tool</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+    --bg1:#0b1220;
+    --bg2:#0f1b33;
+    --card:rgba(255,255,255,0.06);
+    --border:rgba(255,255,255,0.12);
+    --primary:#7c3aed;
+    --accent:#22c55e;
+    --text:#e5e7eb;
+    --muted:#94a3b8;
+    --danger:#ef4444;
+}
+
+*{box-sizing:border-box;}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+}
+
+.container {
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    width: 95%;
+    max-width: 1000px;
+    height: 95vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1 {
+    text-align: center;
+    margin: 0;
+    font-size: 26px;
+    color: white;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+textarea {
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    resize: none;
+    height: 90px;
+    background: rgba(0,0,0,0.2);
+    color: var(--text);
+}
+
+select, button {
+    padding: 10px;
+    border-radius: 10px;
+}
+
+button {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+}
+
+.main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    flex: 1;
+    margin-top: 10px;
+}
+
+.box {
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 10px;
+    overflow: hidden;
+}
+
+.results {
+    overflow-y: auto;
+    font-size: 12px;
+}
+
+.pep {
+    margin: 4px 0;
+    padding: 6px;
+    border-left: 3px solid var(--primary);
+    background: rgba(255,255,255,0.05);
+}
+
+.high { border-left-color: var(--accent); }
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🧬 Epitope Prediction Dashboard</h1>
+
+    <form method="POST">
+        <textarea name="sequence" placeholder="Paste protein sequence..." required></textarea>
+
+        <select name="model">
+            <option value="svm" {% if selected_model == "svm" %}selected{% endif %}>SVM</option>
+            <option value="rf" {% if selected_model == "rf" %}selected{% endif %}>Random Forest</option>
+            <option value="xgboost" {% if selected_model == "xgboost" %}selected{% endif %}>XGBoost</option>
+        </select>
+
+        <button type="submit">Run Prediction</button>
+    </form>
+
+    <div class="main">
+
+        <!-- RESULTS -->
+        <div class="box results">
+            <h3>Results</h3>
+
+            {% if results and results|length > 0 %}
+                {% for pep, prob in results %}
+                    <div class="pep {% if prob >= 0.5 %}high{% endif %}">
+                        {{ pep }} → {{ prob }}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div style="position:relative; top:40%;">
+                    <span style="color:#94a3b8;">No Results Found</span>
+                    <p style="font-size:12px;">Enter protein sequence and run prediction</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- GRAPH -->
+        <div class="box">
+            {% if labels and labels|length > 0 %}
+                <canvas id="chart"></canvas>
+            {% else %}
+                <div style="position:relative; top:40%;">
+                    <span style="color:#94a3b8;">No Graph Available</span>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<script>
+// DATA FROM FLASK
+const labels = {{ labels | tojson }};
+const svmData = {{ svm_vals | tojson }};
+const rfData = {{ rf_vals | tojson }};
+const xgbData = {{ xgb_vals | tojson }};
+
+// DRAW GRAPH
+if(labels.length > 0){
+
+    let datasets = [];
+
+    datasets.push({
+        label: "SVM",
+        data: svmData,
+        borderColor: "#22c55e",
+        fill: false
+    });
+
+    datasets.push({
+        label: "Random Forest",
+        data: rfData,
+        borderColor: "#f59e0b",
+        fill: false
+    });
+
+    datasets.push({
+        label: "XGBoost",
+        data: xgbData,
+        borderColor: "#7c3aed",
+        fill: false
+    });
+
+    datasets.push({
+        label: "Threshold",
+        data: labels.map(() => 0.5),
+        borderColor: "#ef4444",
+        borderDash: [5,5],
+        pointRadius: 0
+    });
+
+    new Chart(document.getElementById("chart"), {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+</script>
+
+</body>
+</html>
